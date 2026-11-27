@@ -1,0 +1,8 @@
+[project]
+name = "objectcatalogue"
+version = "0.1.0"
+description = ""
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=8.4.2",
+]

@@ -1,0 +1,1 @@
+from objectcatalogue.entity import Entity
