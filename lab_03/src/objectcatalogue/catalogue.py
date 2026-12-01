@@ -1,5 +1,10 @@
 from objectcatalogue.entity import Entity
-from objectcatalogue.errors import InvalidEntityError, DuplicateIDError, ObjectNotFoundError
+from objectcatalogue.errors import (
+    DuplicateIDError,
+    InvalidEntityError,
+    ObjectNotFoundError,
+)
+
 
 class Catalogue:
     catalogue_dict: dict[str, Entity]
@@ -24,24 +29,27 @@ class Catalogue:
 
         return self.catalogue_dict[item_id]
 
-    def remove(self, item_id: str) -> bool:
+    def remove(self, item_id: str):
         if(item_id not in self.catalogue_dict):
-            return False
+            raise ObjectNotFoundError()
 
         self.catalogue_dict.pop(item_id)
-        return True
 
     def find_by_category(self, category: str):
-        yield None
+        for entity in self.catalogue_dict.values():
+            if(entity.category == category):
+                yield entity
 
     def find_by_name(self, name: str):
-        yield None
+        for entity in self.catalogue_dict.values():
+            if(entity.name.lower() == name.lower()):
+                yield entity
 
     def __len__(self):
         return len(self.catalogue_dict)
 
     def __iter__(self):
-        yield None
+        yield from self.catalogue_dict.values()
 
     def __contains__(self, item_id: str):
         return item_id in self.catalogue_dict

@@ -1,5 +1,7 @@
 from dataclasses import dataclass
+
 from objectcatalogue.errors import InvalidEntityError
+
 
 @dataclass
 class Entity:
