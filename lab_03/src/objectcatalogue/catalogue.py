@@ -23,26 +23,26 @@ class Catalogue:
     def add(self, item: Entity):
         """Добавляет новую книгу в каталог"""
         if(type(item) != Entity):
-            raise InvalidEntityError()
+            raise InvalidEntityError(f"item - {type(item)}, а не Entity")
         
         item.verify_entity()
 
         if(item.id in self.catalogue_dict):
-            raise DuplicateIDError()
+            raise DuplicateIDError(f"Объект с id {item.id} уже существует в каталоге")
 
         self.catalogue_dict[item.id] = item
 
     def get(self, item_id: str) -> Entity:
         """Возвращяет книгу с id, равным item_id"""
         if(item_id not in self.catalogue_dict):
-            raise ObjectNotFoundError()
+            raise ObjectNotFoundError(f"Объекта с id {item_id} не существует в каталоге")
 
         return self.catalogue_dict[item_id]
 
     def remove(self, item_id: str):
         """Удаляет книгу с id, равным item_id"""
         if(item_id not in self.catalogue_dict):
-            raise ObjectNotFoundError()
+            raise ObjectNotFoundError(f"Объекта с id {item_id} не существует в каталоге")
 
         self.catalogue_dict.pop(item_id)
 
@@ -82,8 +82,8 @@ class Catalogue:
         """Загружает каталог из json-строки"""
         try:
             return self.load_from_json_dict(json.loads(text))
-        except json.JSONDecodeError:
-            raise CorruptedFileError()
+        except json.JSONDecodeError as e:
+            raise CorruptedFileError(e.msg)
 
     def load_from_json_dict(self, json):
         """Загружает каталог из json-словаря"""
@@ -92,21 +92,21 @@ class Catalogue:
         try:
             self.catalogue_dict.clear()
             if(type(json) != dict):
-                raise CorruptedFileError()
+                raise CorruptedFileError(f"json - {type(json)}, а не dict")
             
             if("format_version" not in json):
-                raise CorruptedFileError()
+                raise CorruptedFileError("Отсутствует обязательное поле format_version")
             format_version = json["format_version"]
             if(type(format_version) != int):
-                raise UnsupportedFormatError()
+                raise UnsupportedFormatError(f"format_version - {type(format_version)}, а не int")
             if(format_version not in supported_formats):
-                raise UnsupportedFormatError()
+                raise UnsupportedFormatError(f"format_version {format_version} не поддерживается. Поддерживаемые версии: {", ".join(map(str, supported_formats))}")
             
             if("entities" not in json):
-                raise CorruptedFileError()
+                raise CorruptedFileError("Отсутствует обязательное поле entities")
             entities = json["entities"]
             if(type(entities) != list):
-                raise CorruptedFileError()
+                raise CorruptedFileError(f"entities - {type(entities)}, а не list")
             
             for json_entity in entities:
                 entity = objectcatalogue.entity.load_from_json_dict(json_entity)
@@ -124,9 +124,9 @@ class Catalogue:
             format_version = max(supported_formats)
         else:
             if(type(format_version) != int):
-                raise UnsupportedFormatError()
+                raise UnsupportedFormatError(f"format_version - {type(format_version)}, а не int")
             if(format_version not in supported_formats):
-                raise UnsupportedFormatError()
+                raise UnsupportedFormatError(f"format_version {format_version} не поддерживается. Поддерживаемые версии: {", ".join(map(str, supported_formats))}")
 
         entities = []
         for entity in self.catalogue_dict.values():
