@@ -5,6 +5,8 @@ from objectcatalogue.errors import CorruptedFileError, InvalidEntityError
 
 @dataclass
 class Entity:
+    """Сущность объекта книги"""
+    
     id: str
     name: str
     category: str
@@ -14,7 +16,11 @@ class Entity:
     author: str
     language: str
 
+    def __post_init__(self):
+        self.verify_entity()
+
     def verify_entity(self):
+        """Поднимает ошибку InvalidEntityError, если объект неверный"""
         if(type(self.id) != str):
             raise InvalidEntityError()
         if(len(self.id) == 0):
@@ -44,6 +50,7 @@ class Entity:
             raise InvalidEntityError()
 
     def save_to_json_dict(self, format_version: int) -> dict:
+        """Сохраняет объект в json-словарь"""
         return {
             "id": self.id,
             "name": self.name,
@@ -54,6 +61,7 @@ class Entity:
         }
 
 def load_from_json_dict(json):
+    """Загружает объект из json-словаря"""
     if(type(json) != dict):
         raise CorruptedFileError()
 

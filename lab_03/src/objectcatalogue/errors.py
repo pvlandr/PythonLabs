@@ -1,17 +1,17 @@
 class CatalogError(BaseException):
-    pass
+    """Базовый тип ошибок в модуле objectcatalogue"""
 
 class InvalidEntityError(CatalogError):
-    pass
+    """Ошибка при создании неправильной сущности объекта"""
 
 class DuplicateIDError(CatalogError):
-    pass
+    """Ошибка при добавлении объекта с дубликатом ID"""
 
 class ObjectNotFoundError(CatalogError):
-    pass
+    """Ошибка при не найденном объекте"""
 
 class UnsupportedFormatError(CatalogError):
-    pass
+    """Ошибка при загрузке неподдерживаемой версии файла"""
 
 class CorruptedFileError(CatalogError):
-    pass
+    """Ошибка при загрузке поврежденного файла"""

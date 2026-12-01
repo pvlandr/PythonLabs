@@ -14,12 +14,14 @@ from objectcatalogue.errors import (
 supported_formats = [1]
 
 class Catalogue:
+    """Каталог библиотечных книг"""
     catalogue_dict: dict[str, Entity]
 
     def __init__(self):
         self.catalogue_dict = {}
 
     def add(self, item: Entity):
+        """Добавляет новую книгу в каталог"""
         if(type(item) != Entity):
             raise InvalidEntityError()
         
@@ -31,18 +33,21 @@ class Catalogue:
         self.catalogue_dict[item.id] = item
 
     def get(self, item_id: str) -> Entity:
+        """Возвращяет книгу с id, равным item_id"""
         if(item_id not in self.catalogue_dict):
             raise ObjectNotFoundError()
 
         return self.catalogue_dict[item_id]
 
     def remove(self, item_id: str):
+        """Удаляет книгу с id, равным item_id"""
         if(item_id not in self.catalogue_dict):
             raise ObjectNotFoundError()
 
         self.catalogue_dict.pop(item_id)
 
     def find_by_category(self, category: str):
+        """Возвращяет список всех книг с категорией, равной category"""
         output: list[Entity] = []
         for entity in self.catalogue_dict.values():
             if(entity.category == category):
@@ -51,6 +56,7 @@ class Catalogue:
         return output
 
     def find_by_name(self, name: str):
+        """Возвращяет список всех книг с именем, равным name. Поиск нечувствителен к регистру."""
         output: list[Entity] = []
         for entity in self.catalogue_dict.values():
             if(entity.name.lower() == name.lower()):
@@ -68,16 +74,19 @@ class Catalogue:
         return item_id in self.catalogue_dict
 
     def load_from_json_file(self, path):
+        """Загружает каталог из json-файла"""
         with open(path) as file:
             return self.load_from_json_text(file.read())
 
     def load_from_json_text(self, text):
+        """Загружает каталог из json-строки"""
         try:
             return self.load_from_json_dict(json.loads(text))
         except json.JSONDecodeError:
             raise CorruptedFileError()
 
     def load_from_json_dict(self, json):
+        """Загружает каталог из json-словаря"""
         orig_catalogue = self.catalogue_dict.copy()
 
         try:
@@ -110,6 +119,7 @@ class Catalogue:
             raise
 
     def save_to_json_dict(self, format_version: int | None = None) -> dict:
+        """Сохраняет каталог в json-словарь"""
         if(format_version == None):
             format_version = max(supported_formats)
         else:
@@ -125,4 +135,5 @@ class Catalogue:
         return { "format_version": format_version, "entities": entities }
 
     def save_to_json_text(self, format_version: int | None = None) -> str:
+        """Сохраняет каталог в json-строку"""
         return json.dumps(self.save_to_json_dict(format_version), indent=4)
